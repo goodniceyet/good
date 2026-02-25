@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🔢 序号填写娱乐表单</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+      background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+      min-height:100vh;padding:8px;
+      display:flex;justify-content:center;align-items:flex-start;
+    }
+    .container{
+      width:100%;
+      max-width:720px;
+      background:white;
+      border-radius:12px;
+      padding:10px;
+      box-shadow:0 20px 60px rgba(0,0,0,0.3);
+    }
+    h1{text-align:center;color:#333;margin-bottom:10px;font-size:17px;}
+    .filter-section{
+      margin-bottom:10px;padding:8px;background:#f3f4f6;border-radius:8px;
+      display:flex;flex-direction:column;gap:6px;
+    }
+    .filter-row{
+      display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+      justify-content:flex-start;
+    }
+    .filter-item{
+      display:flex;align-items:center;gap:3px;padding:5px 10px;
+      background:white;border-radius:6px;border:1.8px solid #e5e7eb;
+      cursor:pointer;transition:all .2s;
+      min-width:60px;justify-content:center;
+    }
+    .filter-item:hover{border-color:#667eea;box-shadow:0 2px 6px rgba(102,126,234,0.15);}
+    .filter-item input[type="checkbox"]{width:14px;height:14px;cursor:pointer;}
+    .filter-item label{font-size:13px;font-weight:600;color:#333;cursor:pointer;user-select:none;}
+    .filter-item.red label{color:#ef4444;}
+    .filter-item.green label{color:#10b981;}
+    .filter-item.blue label{color:#3b82f6;}
+    .filter-item.purple label{color:#9333ea;}
+    .filter-item.orange label{color:#f97316;}
+    .grid{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+    .row{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;align-items:center;}
+    .row.compact{
+      grid-template-columns:repeat(5,1fr);
+      gap:2px;
+    }
+    .row.compact .input-item label {
+      font-size: 12px;
+      min-width: 14px;
+    }
+    .row.compact .input-item input[type="text"] {
+      font-size: 10px;
+      max-width: 38px;
+      padding: 2px;
+    }
+
+    .row-header{display:flex;align-items:center;gap:5px;margin-bottom:3px;padding:3px 6px;background:#f3f4f6;border-radius:6px;}
+    .row-header input[type="checkbox"]{width:15px;height:15px;cursor:pointer;}
+    .row-header label{font-size:13px;font-weight:600;color:#333;cursor:pointer;}
+    .input-item{
+      display:flex;
+      align-items:center;
+      gap:3px;
+      background:#f9fafb;
+      padding:3px;
+      border-radius:6px;
+      border:1.8px solid #e5e7eb;
+      transition:all .2s;
+    }
+    .input-item:hover{border-color:#667eea;box-shadow:0 2px 8px rgba(102,126,234,0.12);}
+    .input-item .sel-box{width:14px;height:14px;cursor:pointer;flex-shrink:0;}
+    .input-group.red label{color:#ef4444;font-weight:700;}
+    .input-group.blue label{color:#3b82f6;font-weight:700;}
+    .input-group.green label{color:#10b981;font-weight:700;}
+    .input-item label{font-size:13px;font-weight:700;min-width:18px;text-align:center;flex-shrink:0;color:#111;}
+    .input-item input[type="text"]{
+      flex:1;min-width:0;text-align:center;
+      padding:3px 2px;border:1.8px solid #e0e0e0;
+      border-radius:5px;font-size:11px;font-weight:500;
+      max-width:60px;
+    }
+    .input-item input[type="text"]:focus{
+      outline:none;border-color:#667eea;box-shadow:0 0 0 2px rgba(102,126,234,0.15);
+    }
+
+    .button-group{
+      text-align:center;
+      display:flex;
+      gap:8px;
+      justify-content:center;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-bottom:8px;
+    }
+
+    button{
+      padding:8px 14px;font-size:13px;
+      border:none;border-radius:8px;
+      cursor:pointer;font-weight:600;transition:all .25s;
+    }
+    button:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.15);}
+    .copy-btn{background:#667eea;color:white;}
+    .copy-btn:hover{background:#5568d3;}
+    .clear-btn{background:#ef4444;color:white;}
+    .clear-btn:hover{background:#dc2626;}
+    .bulk-btn{background:#10b981;color:white;}
+    .bulk-btn:hover{background:#0ea46f;}
+    .toast{
+      position:fixed;top:20px;right:20px;background:#10b981;color:white;
+      padding:8px 16px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,0.3);
+      display:none;font-weight:600;animation:slideIn .3s ease-out;z-index:1000;font-size:13px;
+    }
+    .toast.show{display:block;}
+    @keyframes slideIn{from{transform:translateX(400px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+    
+    .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.45);justify-content:center;align-items:center;z-index:999;}
+    .modal.show{display:flex;}
+    .modal-content{
+      background:white;padding:16px;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,0.3);
+      max-width:92%;width:420px;max-height:85vh;overflow-y:auto;
+    }
+    .modal-title{font-size:15px;font-weight:700;margin-bottom:10px;text-align:center;color:#333;}
+    .modal-animals{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+      margin-bottom:12px;padding:10px;background:#f9fafb;border-radius:8px;
+      border:1.8px solid #e5e7eb;
+    }
+    .modal-animal-item{
+      display:flex;align-items:center;gap:4px;
+      background:white;padding:6px 8px;border-radius:6px;
+      border:1.8px solid #e5e7eb;cursor:pointer;
+    }
+    .modal-animal-item:hover{border-color:#667eea;}
+    .modal-animal-item input[type="checkbox"]{width:14px;height:14px;cursor:pointer;}
+    .modal-animal-item label{font-size:13px;font-weight:600;color:#333;cursor:pointer;flex:1;}
+    .modal-numbers{
+      display:grid;grid-template-columns:repeat(2,1fr);gap:6px;
+      margin-bottom:12px;padding:10px;background:#f9fafb;border-radius:8px;
+      border:1.8px solid #e5e7eb;
+    }
+    .modal-number-item{
+      display:flex;align-items:center;gap:4px;
+      background:white;padding:6px 8px;border-radius:6px;
+      border:1.8px solid #e5e7eb;
+    }
+    .modal-number-item input[type="checkbox"]{width:14px;height:14px;cursor:pointer;flex-shrink:0;}
+    .modal-number-item .num-label{font-size:13px;font-weight:700;min-width:20px;text-align:center;flex-shrink:0;}
+    .modal-number-item .num-label.red{color:#ef4444;}
+    .modal-number-item .num-label.blue{color:#3b82f6;}
+    .modal-number-item .num-label.green{color:#10b981;}
+    .modal-number-item input[type="text"]{
+      flex:1;min-width:0;max-width:100px;text-align:center;padding:4px;
+      border:1.8px solid #e0e0e0;border-radius:4px;
+      font-size:12px;font-weight:500;
+    }
+    .modal-number-item input[type="text"]:focus{
+      outline:none;border-color:#667eea;box-shadow:0 0 0 2px rgba(102,126,234,0.15);
+    }
+    .modal-row{margin-bottom:8px;}
+    .modal-row label{display:block;margin-bottom:4px;font-size:12px;font-weight:600;color:#555;}
+    .modal-row input[type="number"],.modal-row select{
+      width:100%;padding:6px;border:1.8px solid #e0e0e0;border-radius:6px;font-size:13px;text-align:center;
+    }
+    .modal-buttons{display:flex;gap:6px;margin-top:8px;}
+    .modal-buttons button{flex:1;padding:8px;font-size:13px;}
+    .modal-cancel{background:#9ca3af;color:white;}
+    .modal-fill{background:#10b981;color:white;}
+    .modal-confirm{background:#667eea;color:white;}
+    .mode-select {display:flex;align-items:center;gap:8px;}
+    .mode-select label {font-size:13px;color:#333;font-weight:600;cursor:pointer;}
+    .mode-select input[type="radio"] {margin-right:4px;width:15px;height:15px;cursor:pointer;}
+    .minus-option {display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#333;cursor:pointer;}
+    #previewBox {
+      width:100%;height:100px;border:1.8px solid #ccc;border-radius:8px;
+      padding:6px;font-size:12px;font-family:monospace;resize:vertical;white-space:pre-wrap;
+    }
+
+    @media (max-width:480px){
+      .container{padding:8px;}
+      .row{gap:2px;}
+      .row.compact{gap:1px;}
+      .input-item{padding:2px;gap:2px;}
+      .input-item .sel-box{width:12px;height:12px;}
+      .input-item label{font-size:11px;min-width:14px;}
+      .input-item input[type="text"]{
+        font-size:10px;
+        padding:3px 2px;
+      }
+      .row:not(.compact) .input-item input[type="text"]{
+        max-width:50px;
+      }
+      .row.compact .input-item input[type="text"]{
+        max-width:35px;
+      }
+      h1{font-size:15px;}
+      .modal-content{width:95%;}
+      .filter-row{gap:4px;}
+      .filter-item{padding:4px 8px;min-width:50px;}
+      .filter-item label{font-size:11px;}
+      .modal-animals{grid-template-columns:repeat(2,1fr);}
+      .button-group{gap:6px;}
+      button{padding:6px 10px;font-size:12px;}
+      .row-header{padding:2px 4px;}
+      .row-header input[type="checkbox"]{width:13px;height:13px;}
+      .row-header label{font-size:12px;}
+    }
+    
+    @media (max-width:400px){
+      .row{gap:1px;}
+      .input-item{padding:1px;gap:1px;}
+      .input-item .sel-box{width:11px;height:11px;}
+      .input-item label{font-size:10px;min-width:12px;}
+      .row:not(.compact) .input-item input[type="text"]{
+        max-width:44px;
+        font-size:10px;
+        padding:2px 1px;
+      }
+      .row.compact .input-item input[type="text"]{
+        max-width:30px;
+        font-size:9px;
+        padding:2px 1px;
+      }
+      .filter-item{padding:3px 6px;min-width:45px;}
+      .filter-item label{font-size:10px;}
+    }
+    
+    @media (max-width:360px){
+      .row:not(.compact) .input-item input[type="text"]{
+        max-width:38px;
+        font-size:9px;
+      }
+      .row.compact .input-item input[type="text"]{
+        max-width:26px;
+        font-size:8px;
+      }
+      .input-item label{font-size:9px;min-width:11px;}
+      h1{font-size:14px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔢 序号填写娱乐表单</h1>
+    
+    <div class="filter-section">
+      <div class="filter-row">
+        <div class="filter-item" onclick="openFilterModal('odd')">
+          <input type="checkbox" id="filter-odd">
+          <label for="filter-odd">① 单</label>
+        </div>
+        <div class="filter-item" onclick="openFilterModal('even')">
+          <input type="checkbox" id="filter-even">
+          <label for="filter-even">② 双</label>
+        </div>
+        <div class="filter-item red" onclick="openFilterModal('red')">
+          <input type="checkbox" id="filter-red">
+          <label for="filter-red">🔴 红</label>
+        </div>
+        <div class="filter-item green" onclick="openFilterModal('green')">
+          <input type="checkbox" id="filter-green">
+          <label for="filter-green">🟢 绿</label>
+        </div>
+        <div class="filter-item blue" onclick="openFilterModal('blue')">
+          <input type="checkbox" id="filter-blue">
+          <label for="filter-blue">🔵 蓝</label>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="filter-item" onclick="openFilterModal('gold')">
+          <input type="checkbox" id="filter-gold">
+          <label for="filter-gold">🟡 金</label>
+        </div>
+        <div class="filter-item" onclick="openFilterModal('wood')">
+          <input type="checkbox" id="filter-wood">
+          <label for="filter-wood">🟢 木</label>
+        </div>
+        <div class="filter-item" onclick="openFilterModal('water')">
+          <input type="checkbox" id="filter-water">
+          <label for="filter-water">💧 水</label>
+        </div>
+        <div class="filter-item" onclick="openFilterModal('fire')">
+          <input type="checkbox" id="filter-fire">
+          <label for="filter-fire">🔥 火</label>
+        </div>
+        <div class="filter-item" onclick="openFilterModal('earth')">
+          <input type="checkbox" id="filter-earth">
+          <label for="filter-earth">🟤 土</label>
+        </div>
+      </div>
+      <div class="filter-row">
+        <div class="filter-item purple" onclick="toggleSelectAll()">
+          <input type="checkbox" id="filter-selectall">
+          <label for="filter-selectall">✅ 全选</label>
+        </div>
+        <div class="filter-item orange" onclick="openMultiAnimalModal()">
+          <input type="checkbox" id="filter-multianimal">
+          <label for="filter-multianimal">🐾 多肖选择</label>
+        </div>
+      </div>
+    </div>
+    
+    <div class="grid" id="inputGrid"></div>
+
+    <div class="button-group">
+      <label class="minus-option"><input type="checkbox" id="addMinus">数字前加 "-"号</label>
+      <button class="bulk-btn" onclick="openBulkModal()">🔥 批量输入</button>
+      <button class="copy-btn" onclick="openCopyModal()">📋 一键复制</button>
+      <button class="clear-btn" onclick="clearAll()">🗑️ 清空所有</button>
+    </div>
+
+    <textarea id="previewBox" placeholder="复制后内容会显示在这里,换行会自动转为空格方便核对"></textarea>
+
+    <div style="text-align:center;margin-top:6px;padding:4px;color:#666;font-size:14px;font-weight:500;">
+      仅供娱乐，严禁用于违法行为
+ </div>
+  </div>
+
+  <div class="modal" id="bulkModal">
+    <div class="modal-content">
+      <div class="modal-title">批量输入</div>
+      <div class="modal-numbers" id="modalNumbers"></div>
+      <div class="modal-row">
+        <label>输入数字(可带小数):</label>
+        <input type="number" id="bulkInput" step="0.01" />
+      </div>
+      <div class="modal-row">
+        <label>填写方式:</label>
+        <select id="bulkSelect">
+          <option value="B">各多少</option>
+          <option value="A">平均分</option>
+        </select>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-cancel" onclick="closeBulkModal()">取消</button>
+        <button class="modal-fill" onclick="fillBulkInput()">填入</button>
+        <button class="modal-confirm" onclick="confirmBulkModal()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="multiAnimalModal">
+    <div class="modal-content">
+      <div class="modal-title">多肖选择</div>
+      <div class="modal-animals" id="modalAnimals"></div>
+      <div class="modal-row">
+        <label>输入数字(可带小数):</label>
+        <input type="number" id="animalInput" step="0.01" />
+      </div>
+      <div class="modal-row">
+        <label>填写方式:</label>
+        <select id="animalSelect">
+          <option value="B">各多少</option>
+          <option value="A">平均分</option>
+        </select>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-cancel" onclick="closeMultiAnimalModal()">取消</button>
+        <button class="modal-confirm" onclick="confirmMultiAnimalModal()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="copyModal">
+    <div class="modal-content">
+      <div class="modal-title">选择店铺</div>
+      <div class="modal-row">
+        <div class="mode-select" style="flex-direction:column;gap:12px;align-items:stretch;">
+          <label style="display:flex;align-items:center;padding:10px;background:#f9fafb;border-radius:8px;border:1.8px solid #e5e7eb;cursor:pointer;">
+            <input type="radio" name="copyMode" value="A"> 港货店
+          </label>
+          <label style="display:flex;align-items:center;padding:10px;background:#f9fafb;border-radius:8px;border:1.8px solid #e5e7eb;cursor:pointer;">
+            <input type="radio" name="copyMode" value="B"> 澳门店
+          </label>
+        </div>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-cancel" onclick="closeCopyModal()">取消</button>
+        <button class="modal-confirm" onclick="confirmCopy()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">✅ 已复制到剪贴板!</div>
+
+  <script>
+    const grid=document.getElementById('inputGrid');
+    const toast=document.getElementById('toast');
+    const bulkModal=document.getElementById('bulkModal');
+    const bulkInput=document.getElementById('bulkInput');
+    const bulkSelect=document.getElementById('bulkSelect');
+    const multiAnimalModal=document.getElementById('multiAnimalModal');
+    const animalInput=document.getElementById('animalInput');
+    const animalSelect=document.getElementById('animalSelect');
+    const copyModal=document.getElementById('copyModal');
+    const previewBox=document.getElementById('previewBox');
+    const addMinusBox=document.getElementById('addMinus');
+    const modalNumbers=document.getElementById('modalNumbers');
+    const modalAnimals=document.getElementById('modalAnimals');
+    const red=[1,2,7,8,12,13,18,19,23,24,29,30,34,35,40,45,46];
+    const blue=[3,4,9,10,14,15,20,25,26,31,36,37,41,42,47,48];
+    const green=[5,6,11,16,17,21,22,27,28,32,33,38,39,43,44,49];
+    // 五行号码映射（已按需求调整）
+    const gold=[2,3,10,11,18,19,32,33,40,41,48,49];
+    const wood=[1,14,15,22,23,30,31,44,45];
+    const water=[6,7,20,21,28,29,36,37];
+    const fire=[8,9,16,17,24,25,38,39,46,47];
+    const earth=[4,5,12,13,26,27,34,35,42,43];
+    // 生肖号码映射：每一行对应的号码为
+    // 1,13,25,37,49 → 马
+    // 2,14,26,38    → 蛇
+    // 3,15,27,39    → 龙
+    // 4,16,28,40    → 兔
+    // 5,17,29,41    → 虎
+    // 6,18,30,42    → 牛
+    // 7,19,31,43    → 鼠
+    // 8,20,32,44    → 猪
+    // 9,21,33,45    → 狗
+    // 10,22,34,46   → 鸡
+    // 11,23,35,47   → 猴
+    // 12,24,36,48   → 羊
+    const animals=['马','蛇','龙','兔','虎','牛','鼠','猪','狗','鸡','猴','羊'];
+    const colorClass=n=>red.includes(n)?'red':blue.includes(n)?'blue':green.includes(n)?'green':'';
+
+    // 生成1-49的输入框
+    for(let r=0;r<12;r++){
+      const box=document.createElement('div');
+      const header=document.createElement('div');
+      header.className='row-header';
+      header.innerHTML=`<input type="checkbox" id="cb${r}" onchange="openRowBulk(${r})"><label for="cb${r}">${animals[r]}</label>`;
+      box.appendChild(header);
+      const row=document.createElement('div');
+      row.className='row'; if(r===0)row.classList.add('compact');
+      for(let c=0;c<4;c++){
+        const n=r+1+c*12;if(n>48)break;
+        row.innerHTML+=`<div class="input-item input-group ${colorClass(n)}">
+          <input class="sel-box" type="checkbox" id="sel${n}">
+          <label for="sel${n}">${n}</label>
+          <input id="input${n}" type="text" inputmode="decimal" maxlength="12">
+        </div>`;
+      }
+      if(r===0){
+        const n=49;
+        row.innerHTML+=`<div class="input-item input-group ${colorClass(n)}">
+          <input class="sel-box" type="checkbox" id="sel${n}">
+          <label for="sel${n}">${n}</label>
+          <input id="input${n}" type="text" inputmode="decimal" maxlength="12">
+        </div>`;
+      }
+      box.appendChild(row);grid.appendChild(box);
+    }
+
+    // 全选功能
+    function toggleSelectAll(){
+      const checkbox=document.getElementById('filter-selectall');
+      const isChecked=checkbox.checked;
+      
+      for(let i=1;i<=49;i++){
+        const cb=document.getElementById(`sel${i}`);
+        if(cb)cb.checked=isChecked;
+      }
+    }
+
+    // 打开多肖选择弹窗
+    function openMultiAnimalModal(){
+      const checkbox=document.getElementById('filter-multianimal');
+      checkbox.checked=true;
+      
+      animalInput.value='';
+      animalSelect.value='B';
+      renderModalAnimals();
+      multiAnimalModal.classList.add('show');
+    }
+
+    // 渲染生肖选择列表
+    function renderModalAnimals(){
+      modalAnimals.innerHTML='';
+      animals.forEach((animal,idx)=>{
+        const div=document.createElement('div');
+        div.className='modal-animal-item';
+        div.innerHTML=`
+          <input type="checkbox" id="animalCb${idx}" checked>
+          <label for="animalCb${idx}">${animal}</label>
+        `;
+        div.onclick=function(e){
+          if(e.target.tagName!=='INPUT'){
+            const cb=document.getElementById(`animalCb${idx}`);
+            cb.checked=!cb.checked;
+          }
+        };
+        modalAnimals.appendChild(div);
+      });
+    }
+
+    // 关闭多肖选择弹窗
+    function closeMultiAnimalModal(){
+      multiAnimalModal.classList.remove('show');
+      const checkbox=document.getElementById('filter-multianimal');
+      checkbox.checked=false;
+    }
+
+    multiAnimalModal.addEventListener('click',e=>{if(e.target===multiAnimalModal)closeMultiAnimalModal();});
+
+    // 确认多肖选择
+    function confirmMultiAnimalModal(){
+      const total=parseFloat(animalInput.value);
+      const mode=animalSelect.value;
+      
+      let selectedAnimals=[];
+      animals.forEach((animal,idx)=>{
+        const cb=document.getElementById(`animalCb${idx}`);
+        if(cb&&cb.checked){
+          selectedAnimals.push(idx);
+        }
+      });
+
+      if(selectedAnimals.length===0){
+        alert('请至少选择一个生肖');
+        return;
+      }
+
+      if(isNaN(total)||total<0){
+        alert('请输入有效数字');
+        return;
+      }
+
+      let allTargets=[];
+      selectedAnimals.forEach(r=>{
+        for(let c=0;c<4;c++){
+          const n=r+1+c*12;
+          if(n<=49)allTargets.push(n);
+        }
+        if(r===0)allTargets.push(49);
+      });
+
+      const len=allTargets.length;
+      if(mode==='A'){
+        const cents=Math.round(total*100);
+        const base=Math.floor(cents/len);
+        let extra=cents-base*len;
+        for(let i=0;i<len;i++){
+          const idx=allTargets[i];
+          const v=(base+(i<extra?1:0))/100;
+          document.getElementById(`input${idx}`).value=formatNumber(v);
+        }
+      }else{
+        allTargets.forEach(idx=>{
+          document.getElementById(`input${idx}`).value=formatNumber(total);
+        });
+      }
+
+      closeMultiAnimalModal();
+    }
+
+    function openFilterModal(type){
+      const checkbox=document.getElementById(`filter-${type}`);
+      if(!checkbox.checked){
+        checkbox.checked=true;
+      }
+      
+      let targets=[];
+      switch(type){
+        case 'odd':
+          for(let i=1;i<=49;i+=2)targets.push(i);
+          break;
+        case 'even':
+          for(let i=2;i<=49;i+=2)targets.push(i);
+          break;
+        case 'red':
+          targets=red.slice();
+          break;
+        case 'green':
+          targets=green.slice();
+          break;
+        case 'blue':
+          targets=blue.slice();
+          break;
+        case 'gold':
+          targets=gold.slice();
+          break;
+        case 'wood':
+          targets=wood.slice();
+          break;
+        case 'water':
+          targets=water.slice();
+          break;
+        case 'fire':
+          targets=fire.slice();
+          break;
+        case 'earth':
+          targets=earth.slice();
+          break;
+      }
+      
+      bulkInput.value='';
+      bulkSelect.value='B';
+      bulkModal.dataset.row='';
+      bulkModal.dataset.filter=type;
+      renderModalNumbers(targets.sort((a,b)=>a-b));
+      bulkModal.classList.add('show');
+    }
+
+    function openRowBulk(row){
+      const cb=document.getElementById(`cb${row}`);
+      if(cb.checked){
+        bulkInput.value='';bulkSelect.value='B';
+        bulkModal.dataset.row=row;
+        bulkModal.dataset.filter='';
+        const r=parseInt(row);
+        let targets=[];
+        for(let c=0;c<4;c++){const n=r+1+c*12;if(n<=49)targets.push(n);}
+        if(r===0)targets.push(49);
+        renderModalNumbers(targets);
+        bulkModal.classList.add('show');
+      }
+    }
+
+    function openBulkModal(){
+      const selected=getSelectedIndices();
+      if(selected.length===0){alert('请先勾选要批量填写的序号');return;}
+      bulkInput.value='';bulkSelect.value='B';
+      bulkModal.dataset.row='';
+      bulkModal.dataset.filter='';
+      renderModalNumbers(selected);
+      bulkModal.classList.add('show');
+    }
+
+    function renderModalNumbers(numbers){
+      modalNumbers.innerHTML='';
+      numbers.forEach(n=>{
+        const div=document.createElement('div');
+        div.className='modal-number-item';
+        const color=colorClass(n);
+        div.innerHTML=`
+          <input type="checkbox" id="modalCb${n}" checked>
+          <span class="num-label ${color}">${n}</span>
+          <input type="text" id="modalInput${n}" inputmode="decimal" maxlength="12" placeholder="">
+        `;
+        modalNumbers.appendChild(div);
+      });
+    }
+
+    function closeBulkModal(){
+      bulkModal.classList.remove('show');
+      const row=bulkModal.dataset.row;
+      const filter=bulkModal.dataset.filter;
+      if(row!=='')document.getElementById(`cb${row}`).checked=false;
+      if(filter){
+        const checkbox=document.getElementById(`filter-${filter}`);
+        if(checkbox)checkbox.checked=false;
+      }
+      bulkModal.dataset.row='';
+      bulkModal.dataset.filter='';
+    }
+    bulkModal.addEventListener('click',e=>{if(e.target===bulkModal)closeBulkModal();});
+
+    function fillBulkInput(){
+      const total=parseFloat(bulkInput.value);
+      if(isNaN(total)||total<0){
+        alert('请先输入有效数字');
+        return;
+      }
+      
+      const mode=bulkSelect.value;
+      let targets=[];
+      
+      const modalItems=modalNumbers.querySelectorAll('.modal-number-item');
+      modalItems.forEach(item=>{
+        const cb=item.querySelector('input[type="checkbox"]');
+        if(cb&&cb.checked){
+          const num=parseInt(cb.id.replace('modalCb',''));
+          targets.push(num);
+        }
+      });
+
+      if(targets.length===0){
+        alert('请至少选中一个序号');
+        return;
+      }
+
+      const len=targets.length;
+      if(mode==='A'){
+        const cents=Math.round(total*100);
+        const base=Math.floor(cents/len);
+        let extra=cents-base*len;
+        for(let i=0;i<len;i++){
+          const idx=targets[i];
+          const v=(base+(i<extra?1:0))/100;
+          const modalInput=document.getElementById(`modalInput${idx}`);
+          if(modalInput)modalInput.value=formatNumber(v);
+        }
+      }else{
+        targets.forEach(idx=>{
+          const modalInput=document.getElementById(`modalInput${idx}`);
+          if(modalInput)modalInput.value=formatNumber(total);
+        });
+      }
+    }
+
+    function confirmBulkModal(){
+      const total=parseFloat(bulkInput.value);
+      const mode=bulkSelect.value;
+      const row=bulkModal.dataset.row;
+      let targets=[];
+      
+      const modalItems=modalNumbers.querySelectorAll('.modal-number-item');
+      modalItems.forEach(item=>{
+        const cb=item.querySelector('input[type="checkbox"]');
+        if(cb&&cb.checked){
+          const num=parseInt(cb.id.replace('modalCb',''));
+          targets.push(num);
+        }
+      });
+
+      if(targets.length===0){closeBulkModal();return;}
+
+      let hasModalInput=false;
+      targets.forEach(idx=>{
+        const modalInput=document.getElementById(`modalInput${idx}`);
+        const val=modalInput?modalInput.value.trim():'';
+        if(val){
+          hasModalInput=true;
+          document.getElementById(`input${idx}`).value=formatNumber(parseFloat(val));
+        }
+      });
+
+      if(!hasModalInput&&!isNaN(total)&&total>=0){
+        const len=targets.length;
+        if(mode==='A'){
+          const cents=Math.round(total*100);
+          const base=Math.floor(cents/len);
+          let extra=cents-base*len;
+          for(let i=0;i<len;i++){
+            const idx=targets[i];
+            const v=(base+(i<extra?1:0))/100;
+            document.getElementById(`input${idx}`).value=formatNumber(v);
+          }
+        }else{
+          targets.forEach(idx=>document.getElementById(`input${idx}`).value=formatNumber(total));
+        }
+      }
+
+      targets.forEach(idx=>{
+        const cb=document.getElementById(`sel${idx}`);
+        if(cb)cb.checked=false;
+      });
+      closeBulkModal();
+    }
+
+    function getSelectedIndices(){
+      const arr=[];
+      for(let i=1;i<=49;i++){
+        const cb=document.getElementById(`sel${i}`);
+        if(cb&&cb.checked)arr.push(i);
+      }
+      return arr.sort((a,b)=>a-b);
+    }
+
+    function formatNumber(num){
+      const v=parseFloat(num);
+      if(isNaN(v))return'';
+      const str=v.toFixed(2);
+      return str.endsWith('.00')?String(Math.round(v)):str.replace(/(\.\d)0$/,'$1');
+    }
+
+    function openCopyModal(){
+      const radios=document.querySelectorAll('input[name="copyMode"]');
+      radios.forEach(r=>r.checked=false);
+      copyModal.classList.add('show');
+    }
+
+    function closeCopyModal(){
+      copyModal.classList.remove('show');
+    }
+
+    copyModal.addEventListener('click',e=>{if(e.target===copyModal)closeCopyModal();});
+
+    async function confirmCopy(){
+      const selectedMode=document.querySelector('input[name="copyMode"]:checked');
+      if(!selectedMode){
+        alert('请选择店铺');
+        return;
+      }
+      
+      const mode=selectedMode.value;
+      const modeText=mode==="A"?"港货店":"澳门店";
+      const addMinus=addMinusBox.checked;
+      let txt=`${modeText}\n`;
+      for(let i=1;i<=49;i++){
+        const v=document.getElementById(`input${i}`).value.trim();
+        if(v){const display=addMinus?`-${v}`:v;txt+=`${i}/${display}\n`;}
+      }
+      const lines=txt.split('\n').filter(l=>l.trim()!=="");
+      if(lines.length<=1){
+        alert('请填写后再复制');
+        closeCopyModal();
+        return;
+      }
+      previewBox.value=txt.replace(/\n/g,' ');
+      try{await navigator.clipboard.writeText(txt);}catch{
+        const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);
+        ta.select();document.execCommand('copy');ta.remove();
+      }
+      closeCopyModal();
+      showToast();
+    }
+
+    function clearAll(){
+      if(confirm('确定要清空所有输入吗?')){
+        for(let i=1;i<=49;i++)document.getElementById(`input${i}`).value='';
+        for(let i=1;i<=49;i++){const cb=document.getElementById(`sel${i}`);if(cb)cb.checked=false;}
+        for(let i=0;i<12;i++){document.getElementById(`cb${i}`).checked=false;}
+        previewBox.value='';
+      }
+    }
+
+    function showToast(){toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2000);}
+  </script>
+</body>
+</html>
